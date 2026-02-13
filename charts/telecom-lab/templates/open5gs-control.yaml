@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: open5gs-control
+  namespace: {{ include "telecom-lab.namespace" . }}
+spec:
+  type: {{ .Values.service.type }}
+  selector:
+    app: open5gs-control
+  ports:
+    - name: ngap
+      protocol: SCTP
+      port: {{ .Values.open5gs.control.amf.ngapPort }}
+      targetPort: {{ .Values.open5gs.control.amf.ngapPort }}
+    - name: s1ap
+      protocol: SCTP
+      port: {{ .Values.open5gs.control.mme.s1apPort }}
+      targetPort: {{ .Values.open5gs.control.mme.s1apPort }}
+    - name: metrics
+      protocol: TCP
+      port: {{ .Values.open5gs.control.metricsPort }}
+      targetPort: {{ .Values.open5gs.control.metricsPort }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: open5gs-control
+  namespace: {{ include "telecom-lab.namespace" . }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: open5gs-control
+  template:
+    metadata:
+      labels:
+        app: open5gs-control
+    spec:
+      {{- if .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml .Values.imagePullSecrets | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: open5gs-control
+          image: {{ .Values.open5gs.image }}
+          ports:
+            - containerPort: {{ .Values.open5gs.control.amf.ngapPort }}
+              protocol: SCTP
+            - containerPort: {{ .Values.open5gs.control.mme.s1apPort }}
+              protocol: SCTP
+            - containerPort: {{ .Values.open5gs.control.metricsPort }}
+              protocol: TCP
+          env:
+            - name: DB_URI
+              value: mongodb://mongodb:{{ .Values.mongodb.service.port }}
+          {{- if .Values.probes.enabled }}
+          readinessProbe:
+            tcpSocket:
+              port: {{ .Values.open5gs.control.metricsPort }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: {{ .Values.open5gs.control.metricsPort }}
+            initialDelaySeconds: 30
+            periodSeconds: 15
+          {{- end }}

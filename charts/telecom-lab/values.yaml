@@ -1,0 +1,62 @@
+namespaceOverride: ""
+
+imagePullSecrets: []
+
+mongodb:
+  image: mongo:6
+  storage: 10Gi
+  service:
+    port: 27017
+
+mysql:
+  image: mysql:8.0
+  storage: 10Gi
+  rootPassword: imsroot
+  database: ims
+  username: ims
+  password: ims123
+  service:
+    port: 3306
+
+open5gs:
+  image: gradiant/open5gs:2.7.0
+  control:
+    amf:
+      ngapPort: 38412
+    mme:
+      s1apPort: 36412
+    metricsPort: 7777
+  userplane:
+    gtpPort: 2152
+    pfcpPort: 8805
+
+ims:
+  kamailio:
+    image: kamailio/kamailio-ci:5.8
+    sipUdpPort: 5060
+    sipTcpPort: 5060
+    sipTlsPort: 5061
+  rtpengine:
+    image: ghcr.io/sipwise/rtpengine:mr12.5.1.18
+    ngPort: 2223
+    mediaPort: 22222
+
+dns:
+  image: internetsystemsconsortium/bind9:9.18
+  service:
+    udpPort: 53
+    tcpPort: 53
+
+observability:
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    port: 9090
+
+service:
+  type: ClusterIP
+
+securityContext:
+  runAsNonRoot: false
+
+probes:
+  enabled: true
