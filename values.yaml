@@ -275,13 +275,19 @@ ims:
 ocs:
   enabled: true
   replicas: 1
+  diameterPort: 3868
+  httpPort: 9080
+  database: ocs
+  dbUser: root
   image:
     repository: ocs-image
     tag: latest
     pullPolicy: IfNotPresent
+  resources: {}
   service:
     type: ClusterIP
-    port: 9080
+    diameterPort: 3868
+    httpPort: 9080
 
 # -------------------
 # VoWiFi / ePDG - CORRIGIDO (imagem correta)
@@ -378,3 +384,127 @@ guiDashboard:
   service:
     type: ClusterIP
     port: 8083
+
+# -------------------
+# Compatibilidade de templates legados
+# -------------------
+serviceAccount:
+  create: true
+  name: telecom-lab
+
+enb:
+  enabled: false
+  replicas: 1
+  image:
+    repository: ghcr.io/herlesupreeth/docker_ueransim
+    tag: master
+    pullPolicy: IfNotPresent
+  resources: {}
+  service:
+    type: ClusterIP
+
+grafana:
+  enabled: true
+  replicas: 1
+  port: 3000
+  image:
+    repository: grafana/grafana
+    tag: 9.6.2
+    pullPolicy: IfNotPresent
+  auth:
+    username: admin
+    password: admin
+  resources: {}
+  service:
+    type: ClusterIP
+    port: 3000
+
+prometheus:
+  enabled: true
+  replicas: 1
+  port: 9090
+  retention: 15d
+  image:
+    repository: prom/prometheus
+    tag: v2.44.0
+    pullPolicy: IfNotPresent
+  resources: {}
+  service:
+    type: ClusterIP
+    port: 9090
+
+webui:
+  enabled: false
+  replicas: 1
+  port: 9999
+  image:
+    repository: ghcr.io/herlesupreeth/docker_open5gs
+    tag: master
+    pullPolicy: IfNotPresent
+  resources: {}
+  service:
+    type: ClusterIP
+    port: 9999
+
+mongoExpress:
+  enabled: false
+  username: admin
+  password: pass
+  service:
+    type: ClusterIP
+
+ingress:
+  enabled: false
+  annotations: {}
+  className: ""
+  tls: []
+  hosts: []
+
+mtel:
+  enabled: false
+  replicas: 1
+  controlPort: 22222
+  ngPort: 7722
+  rtpPortStart: 30000
+  rtpPortEnd: 31000
+  image:
+    repository: freeswitch
+    tag: latest
+    pullPolicy: IfNotPresent
+  resources: {}
+  service:
+    type: ClusterIP
+    controlPort: 22222
+    ngPort: 7722
+
+scscf:
+  sipPort: 5060
+
+epdg:
+  enabled: false
+  replicas: 1
+  s2bPort: 500
+  s6bPort: 3869
+  image:
+    repository: osmocom/osmo-epdg
+    tag: latest
+    pullPolicy: IfNotPresent
+  strongswanImage:
+    repository: strongswan
+    tag: latest
+    pullPolicy: IfNotPresent
+  resources: {}
+  service:
+    type: ClusterIP
+    s2bPort: 500
+    s6bPort: 3869
+
+pgw:
+  gtpcPort: 2123
+
+pcscf:
+  sipPort: 5060
+
+secrets:
+  mysql:
+    name: mysql-secret
