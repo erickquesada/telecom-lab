@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: open5gs-mme
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: open5gs-mme
+  template:
+    metadata:
+      labels:
+        app: open5gs-mme
+    spec:
+      containers:
+      - name: mme
+        image: ghcr.io/herlesupreeth/docker_open5gs:master
+        command:
+        - /bin/sh
+        - -c
+        - |
+          mkdir -p /open5gs/install/etc/open5gs
+          cp /mnt/mme.yaml /open5gs/install/etc/open5gs/mme.yaml
+          exec /open5gs/install/bin/open5gs-mmed -c /open5gs/install/etc/open5gs/mme.yaml
+        ports:
+        - containerPort: 36412
+          protocol: SCTP
+        - containerPort: 2123
+          protocol: UDP
+        volumeMounts:
+        - name: config
+          mountPath: /mnt/mme.yaml
+          subPath: mme.yaml
+      volumes:
+      - name: config
+        configMap:
+          name: telecom-configs
+          items:
+          - key: mme.yaml
+            path: mme.yaml
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: open5gs-mme
+spec:
+  ports:
+  - name: s1ap
+    port: 36412
+    protocol: SCTP
+  - name: gtpc
+    port: 2123
+    protocol: UDP
+  selector:
+    app: open5gs-mme

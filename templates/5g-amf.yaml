@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: open5gs-amf
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: open5gs-amf
+  template:
+    metadata:
+      labels:
+        app: open5gs-amf
+    spec:
+      containers:
+      - name: amf
+        image: ghcr.io/herlesupreeth/docker_open5gs:master
+        command:
+        - /bin/sh
+        - -c
+        - |
+          mkdir -p /open5gs/install/etc/open5gs
+          cp /mnt/amf.yaml /open5gs/install/etc/open5gs/amf.yaml
+          exec /open5gs/install/bin/open5gs-amfd -c /open5gs/install/etc/open5gs/amf.yaml
+        ports:
+        - containerPort: 38412
+          protocol: SCTP
+        - containerPort: 7777
+          protocol: TCP
+        volumeMounts:
+        - name: config
+          mountPath: /mnt/amf.yaml
+          subPath: amf.yaml
+      volumes:
+      - name: config
+        configMap:
+          name: telecom-configs
+          items:
+          - key: amf.yaml
+            path: amf.yaml
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: open5gs-amf
+spec:
+  ports:
+  - name: ngap
+    port: 38412
+    protocol: SCTP
+  - name: sbi
+    port: 7777
+    protocol: TCP
+  selector:
+    app: open5gs-amf

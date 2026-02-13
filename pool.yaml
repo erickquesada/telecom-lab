@@ -1,0 +1,8 @@
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: telecom-pool
+  namespace: metallb-system
+spec:
+  addresses:
+  - 18.9.4.200-18.9.4.210

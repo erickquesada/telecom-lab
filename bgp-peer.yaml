@@ -1,0 +1,9 @@
+apiVersion: metallb.io/v1beta1
+kind: BGPPeer
+metadata:
+  name: frr-peer
+  namespace: metallb-system
+spec:
+  myASN: 64512
+  peerASN: 65000
+  peerAddress: 18.9.4.100

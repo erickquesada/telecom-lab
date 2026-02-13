@@ -1,0 +1,380 @@
+# -------------------
+# Configurações Globais
+# -------------------
+global:
+  mcc: "001"
+  mnc: "01"
+  dockerHostIp: "18.9.5.3"
+  ue:
+    internet:
+      ipv4: "10.45.0.0/16"
+      gateway: "10.45.0.1"
+  domain:
+    ims: "ims.lab.local"
+    epc: "eps.lab.local"
+    5gc: "5gc.lab.local"
+
+# -------------------
+# MongoDB
+# -------------------
+mongodb:
+  enabled: true
+  image:
+    repository: mongo
+    tag: 4.4
+    pullPolicy: IfNotPresent
+
+# -------------------
+# 5G Core
+# -------------------
+u5gc:
+  nrf:
+    enabled: true
+    replicas: 1
+    port: 7777
+    image:
+      repository: ghcr.io/herlesupreeth/docker_open5gs
+      tag: master
+      pullPolicy: IfNotPresent
+    service:
+      type: ClusterIP
+      port: 7777
+
+  amf:
+    enabled: true
+    replicas: 1
+    ngapPort: 38412
+    sbiPort: 7777
+    image:
+      repository: ghcr.io/herlesupreeth/docker_open5gs
+      tag: master
+      pullPolicy: IfNotPresent
+    service:
+      type: ClusterIP
+      ngapPort: 38412
+      sbiPort: 7777
+    env:
+      NRF_URI: "http://open5gs-nrf:7777"
+
+  smf:
+    enabled: true
+    replicas: 1
+    sbiPort: 7777
+    pfcpPort: 8805
+    gtpcPort: 2123
+    image:
+      repository: ghcr.io/herlesupreeth/docker_open5gs
+      tag: master
+      pullPolicy: IfNotPresent
+    service:
+      type: ClusterIP
+      sbiPort: 7777
+      pfcpPort: 8805
+      gtpcPort: 2123
+
+  upf:
+    enabled: true
+    replicas: 1
+    pfcpPort: 8805
+    gtpuPort: 2152
+    image:
+      repository: ghcr.io/herlesupreeth/docker_open5gs
+      tag: master
+      pullPolicy: IfNotPresent
+    service:
+      type: ClusterIP
+      pfcpPort: 8805
+      gtpuPort: 2152
+
+  udm:
+    enabled: true
+    replicas: 1
+    image:
+      repository: ghcr.io/herlesupreeth/docker_open5gs
+      tag: master
+      pullPolicy: IfNotPresent
+    service:
+      type: ClusterIP
+      port: 7777
+
+  udr:
+    enabled: true
+    replicas: 1
+    image:
+      repository: ghcr.io/herlesupreeth/docker_open5gs
+      tag: master
+      pullPolicy: IfNotPresent
+    service:
+      type: ClusterIP
+      port: 7777
+
+  ausf:
+    enabled: true
+    replicas: 1
+    image:
+      repository: ghcr.io/herlesupreeth/docker_open5gs
+      tag: master
+      pullPolicy: IfNotPresent
+    service:
+      type: ClusterIP
+      port: 7777
+
+  pcf:
+    enabled: true
+    replicas: 1
+    image:
+      repository: ghcr.io/herlesupreeth/docker_open5gs
+      tag: master
+      pullPolicy: IfNotPresent
+    service:
+      type: ClusterIP
+      port: 7777
+
+# -------------------
+# EPS / 4G Core
+# -------------------
+ueps:
+  hss:
+    enabled: true
+    replicas: 1
+    image:
+      repository: ghcr.io/herlesupreeth/docker_open5gs
+      tag: master
+    service:
+      type: ClusterIP
+      port: 7777
+
+  mme:
+    enabled: true
+    replicas: 1
+    s1apPort: 36412
+    sbiPort: 7777
+    image:
+      repository: ghcr.io/herlesupreeth/docker_open5gs
+      tag: master
+    service:
+      type: ClusterIP
+      s1apPort: 36412
+      sbiPort: 7777
+
+  sgwc:
+    enabled: true
+    replicas: 1
+    image:
+      repository: ghcr.io/herlesupreeth/docker_open5gs
+      tag: master
+    service:
+      type: ClusterIP
+      port: 7777
+
+  sgwu:
+    enabled: true
+    replicas: 1
+    image:
+      repository: ghcr.io/herlesupreeth/docker_open5gs
+      tag: master
+    service:
+      type: ClusterIP
+      port: 7777
+
+  pgw:
+    enabled: true
+    replicas: 1
+    image:
+      repository: ghcr.io/herlesupreeth/docker_open5gs
+      tag: master
+    service:
+      type: ClusterIP
+      port: 7777
+
+  enb:
+    enabled: true
+    replicas: 1
+    s1apPort: 36412
+    image:
+      repository: ghcr.io/herlesupreeth/docker_ueransim
+      tag: master
+    service:
+      type: ClusterIP
+      port: 36412
+
+  pcrf:
+    enabled: true
+    replicas: 1
+    image:
+      repository: ghcr.io/herlesupreeth/docker_open5gs
+      tag: master
+    service:
+      type: ClusterIP
+      port: 7777
+
+# -------------------
+# IMS - CORRIGIDO (agora com 'ims' em vez de 'uims')
+# -------------------
+ims:
+  hss:
+    enabled: true
+    replicas: 1
+    image:
+      repository: docker_openimss_fhoss
+      tag: latest
+      pullPolicy: IfNotPresent
+    service:
+      type: ClusterIP
+      ports:
+        diameter: 3868
+        webui: 8080
+
+  icscf:
+    enabled: true
+    replicas: 1
+    image:
+      repository: docker_openimss_opensips
+      tag: latest
+      pullPolicy: IfNotPresent
+    service:
+      type: ClusterIP
+      port: 4060
+
+  scscf:
+    enabled: true
+    replicas: 1
+    image:
+      repository: docker_openimss_opensips
+      tag: latest
+      pullPolicy: IfNotPresent
+    service:
+      type: ClusterIP
+      port: 5060
+
+  pcscf:
+    enabled: true
+    replicas: 1
+    image:
+      repository: docker_openimss_opensips
+      tag: latest
+      pullPolicy: IfNotPresent
+    service:
+      type: ClusterIP
+      port: 5060
+
+  mtel:
+    enabled: true
+    replicas: 1
+    image:
+      repository: freeswitch
+      tag: latest
+      pullPolicy: IfNotPresent
+    service:
+      type: ClusterIP
+      port: 5060
+
+# -------------------
+# OCS
+# -------------------
+ocs:
+  enabled: true
+  replicas: 1
+  image:
+    repository: ocs-image
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 9080
+
+# -------------------
+# VoWiFi / ePDG - CORRIGIDO (imagem correta)
+# -------------------
+vowifi:
+  enabled: true
+  replicas: 1
+  image:
+    repository: ghcr.io/herlesupreeth/docker_open5gs
+    tag: master
+    pullPolicy: IfNotPresent
+  command: ["open5gs-epdgd"]
+  service:
+    type: ClusterIP
+    port: 5246
+    protocol: UDP
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+
+# -------------------
+# Monitoramento
+# -------------------
+monitoring:
+  grafana:
+    enabled: true
+    replicas: 1
+    image:
+      repository: grafana/grafana
+      tag: 9.6.2
+      pullPolicy: IfNotPresent
+    service:
+      type: ClusterIP
+      port: 3000
+
+  prometheus:
+    enabled: true
+    replicas: 1
+    image:
+      repository: prom/prometheus
+      tag: v2.44.0
+      pullPolicy: IfNotPresent
+    service:
+      type: ClusterIP
+      port: 9090
+
+# -------------------
+# GUI
+# -------------------
+gui:
+  enabled: true
+  replicas: 1
+  image:
+    repository: telecom-gui
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8080
+
+guiUsers:
+  enabled: true
+  replicas: 1
+  image:
+    repository: ghcr.io/yourorg/telecom-gui-users
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8081
+
+guiPolicies:
+  enabled: true
+  replicas: 1
+  image:
+    repository: ghcr.io/yourorg/telecom-gui-policies
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8082
+
+guiDashboard:
+  enabled: true
+  replicas: 1
+  image:
+    repository: ghcr.io/yourorg/telecom-gui-dashboard
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8083

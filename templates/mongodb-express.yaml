@@ -1,0 +1,57 @@
+# templates/mongodb-express.yaml - ADD THIS!
+{{- if .Values.mongoExpress.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongo-express
+  labels:
+    app.kubernetes.io/name: mongo-express
+    app.kubernetes.io/component: webui
+    app.kubernetes.io/part-of: database
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mongo-express
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mongo-express
+    spec:
+      containers:
+      - name: mongo-express
+        image: mongo-express:latest
+        ports:
+        - containerPort: 8081
+        env:
+        - name: ME_CONFIG_MONGODB_SERVER
+          value: {{ include "database.mongodb.endpoint" . }}
+        - name: ME_CONFIG_BASICAUTH_USERNAME
+          value: {{ .Values.mongoExpress.username | default "admin" }}
+        - name: ME_CONFIG_BASICAUTH_PASSWORD
+          value: {{ .Values.mongoExpress.password | default "pass" }}
+        {{- if .Values.mongodb.auth.enabled }}
+        - name: ME_CONFIG_MONGODB_ADMINUSERNAME
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.mongodb.auth.existingSecret | default "mongodb-secret" }}
+              key: username
+        - name: ME_CONFIG_MONGODB_ADMINPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.mongodb.auth.existingSecret | default "mongodb-secret" }}
+              key: password
+        {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongo-express
+spec:
+  type: {{ .Values.mongoExpress.service.type | default "ClusterIP" }}
+  ports:
+  - port: 8081
+    targetPort: 8081
+  selector:
+    app.kubernetes.io/name: mongo-express
+{{- end }}

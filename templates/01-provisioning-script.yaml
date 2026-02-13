@@ -1,0 +1,57 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: telecom-provisioning
+spec:
+  template:
+    spec:
+      containers:
+      - name: provisioner
+        image: mongo:4.4
+        command: ["/bin/sh", "-c"]
+        args:
+          - |
+            echo "Aguardando inicialização dos bancos de dados..."
+            sleep 20;
+
+            # --- PROVISIONAMENTO OPEN5GS (MongoDB) ---
+            echo "Inserindo assinante no MongoDB (Open5GS)..."
+            mongo --host mongodb <<EOF
+            use open5gs;
+            db.subscribers.insert({
+                "imsi": "001010000000001",
+                "subscribed_rau_tau_timer": 12,
+                "network_access_mode": 0,
+                "subscriber_status": 0,
+                "access_restriction_data": 32,
+                "slice": [{
+                    "sst": 1,
+                    "sd": "000001",
+                    "default_indicator": true,
+                    "session": [{
+                        "nssai": { "sst": 1, "sd": "000001" },
+                        "qos": { "index": 9, "arp": { "priority_level": 8, "pre_emption_capability": 1, "pre_emption_vulnerability": 1 } },
+                        "ambr": { "uplink": { "value": 1, "unit": 3 }, "downlink": { "value": 1, "unit": 3 } }
+                    }]
+                }],
+                "security": {
+                    "k": "465B5CE8B199B49FAA5F0A2EE238A6BC",
+                    "amf": "8000",
+                    "op": null,
+                    "opc": "E8ED289DEBA952E4283B54E88E6183CA",
+                    "algorithm_id": 1
+                },
+                "schema_version": 1
+            });
+            EOF
+
+            # --- INICIALIZAÇÃO IMS (MySQL) ---
+            # Aqui garantimos que o banco do HSS exista para evitar CrashLoop no PyHSS
+            echo "Preparando banco de dados MySQL para o IMS..."
+            # Instalando cliente mysql temporário para o setup
+            apt-get update && apt-get install -y default-mysql-client;
+            mysql -h mysql-ims -u root -pheslo -e "CREATE DATABASE IF NOT EXISTS hss_db;"
+
+            echo "Provisionamento concluído com sucesso!"
+      restartPolicy: OnFailure
+  backoffLimit: 4

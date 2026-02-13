@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql-ims
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql-ims
+  template:
+    metadata:
+      labels:
+        app: mysql-ims
+    spec:
+      containers:
+      - name: mysql
+        image: mysql:5.7
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          value: "heslo"
+        ports:
+        - containerPort: 3306
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-ims
+spec:
+  ports:
+  - port: 3306
+  selector:
+    app: mysql-ims

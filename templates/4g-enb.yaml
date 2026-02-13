@@ -1,0 +1,116 @@
+{{- if .Values.enb.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: srsenb
+  labels:
+    app.kubernetes.io/name: srsenb
+    app.kubernetes.io/component: enb
+    {{- include "telecom-lab.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.enb.replicas }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: srsenb
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: srsenb
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: enb
+        {{- include "telecom-lab.labels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "telecom-lab.serviceAccountName" . }}
+      securityContext:
+        privileged: true
+      initContainers:
+      - name: wait-for-mme
+        image: busybox:1.36
+        command:
+        - sh
+        - -c
+        - |
+          until nc -vz {{ include "open5gs.mme.endpoint" . }}; do
+            echo "Waiting for MME..."
+            sleep 3
+          done
+      containers:
+      - name: enb
+        image: {{ .Values.enb.image.repository }}:{{ .Values.enb.image.tag }}
+        imagePullPolicy: {{ .Values.enb.image.pullPolicy }}
+        securityContext:
+          privileged: true
+        command:
+        - sh
+        - -c
+        - |
+          cat > /etc/srsran/enb.conf << CONF
+          [enb]
+          mme_addr = {{ include "open5gs.mme.endpoint" . }}
+          gtp_bind_addr = 0.0.0.0
+          s1c_bind_addr = 0.0.0.0
+          n_prb = 50
+          tm = 4
+          nof_ports = 2
+          
+          [rf]
+          dl_earfcn = 3350
+          tx_gain = 80
+          rx_gain = 40
+          
+          [pci]
+          pci = 1
+          root_seq_idx = 204
+          
+          [eps]
+          mcc = {{ .Values.global.mcc }}
+          mnc = {{ .Values.global.mnc }}
+          tac = 7
+          CONF
+          
+          echo "Starting srsRAN eNB..."
+          exec /usr/local/bin/srsenb /etc/srsran/enb.conf
+        ports:
+        - name: s1ap
+          containerPort: 36412
+          protocol: SCTP
+        - name: gtpu
+          containerPort: 2152
+          protocol: UDP
+        livenessProbe:
+          tcpSocket:
+            port: 36412
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          tcpSocket:
+            port: 36412
+          initialDelaySeconds: 20
+          periodSeconds: 5
+        resources:
+          {{- toYaml .Values.enb.resources | nindent 10 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: srsenb
+  labels:
+    app.kubernetes.io/name: srsenb
+    app.kubernetes.io/component: enb
+    {{- include "telecom-lab.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.enb.service.type }}
+  ports:
+  - name: s1ap
+    port: 36412
+    targetPort: 36412
+    protocol: SCTP
+  - name: gtpu
+    port: 2152
+    targetPort: 2152
+    protocol: UDP
+  selector:
+    app.kubernetes.io/name: srsenb
+    app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}

@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: open5gs-pgw
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: open5gs-pgw
+  template:
+    metadata:
+      labels:
+        app: open5gs-pgw
+    spec:
+      initContainers:
+      - name: setup-tun
+        image: busybox:1.36
+        securityContext:
+          privileged: true
+        command:
+        - sh
+        - -c
+        - |
+          ip tuntap add name pgwtun mode tun || true
+          ip addr add 10.45.0.1/16 dev pgwtun || true
+          ip link set pgwtun up
+      containers:
+      - name: pgw
+        image: ghcr.io/herlesupreeth/docker_open5gs:master
+        securityContext:
+          privileged: true
+        command:
+        - /bin/sh
+        - -c
+        - |
+          mkdir -p /open5gs/install/etc/open5gs
+          cp /mnt/pgw.yaml /open5gs/install/etc/open5gs/pgw.yaml
+          ip tuntap add name pgwtun mode tun 2>/dev/null || true
+          ip addr add 10.45.0.1/16 dev pgwtun 2>/dev/null || true
+          ip link set pgwtun up
+          echo 1 > /proc/sys/net/ipv4/ip_forward
+          exec /open5gs/install/bin/open5gs-pgwd -c /open5gs/install/etc/open5gs/pgw.yaml
+        ports:
+        - containerPort: 2123
+          protocol: UDP
+        - containerPort: 2152
+          protocol: UDP
+        - containerPort: 3868
+          protocol: TCP
+        volumeMounts:
+        - name: config
+          mountPath: /mnt/pgw.yaml
+          subPath: pgw.yaml
+        - name: dev-net
+          mountPath: /dev/net
+      volumes:
+      - name: config
+        configMap:
+          name: telecom-configs
+          items:
+          - key: pgw.yaml
+            path: pgw.yaml
+      - name: dev-net
+        hostPath:
+          path: /dev/net
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: open5gs-pgw
+spec:
+  ports:
+  - name: gtpc
+    port: 2123
+    protocol: UDP
+  - name: gtpu
+    port: 2152
+    protocol: UDP
+  - name: diameter
+    port: 3868
+    protocol: TCP
+  selector:
+    app: open5gs-pgw

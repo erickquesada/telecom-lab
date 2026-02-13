@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: open5gs-udr
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: open5gs-udr
+  template:
+    metadata:
+      labels:
+        app: open5gs-udr
+    spec:
+      containers:
+      - name: udr
+        image: ghcr.io/herlesupreeth/docker_open5gs:master
+        command:
+        - /bin/sh
+        - -c
+        - |
+          mkdir -p /open5gs/install/etc/open5gs
+          cp /mnt/udr.yaml /open5gs/install/etc/open5gs/udr.yaml
+          exec /open5gs/install/bin/open5gs-udrd -c /open5gs/install/etc/open5gs/udr.yaml
+        ports:
+        - containerPort: 7777
+          protocol: TCP
+        volumeMounts:
+        - name: config
+          mountPath: /mnt/udr.yaml
+          subPath: udr.yaml
+      volumes:
+      - name: config
+        configMap:
+          name: telecom-configs
+          items:
+          - key: udr.yaml
+            path: udr.yaml
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: open5gs-udr
+spec:
+  ports:
+  - port: 7777
+    protocol: TCP
+  selector:
+    app: open5gs-udr

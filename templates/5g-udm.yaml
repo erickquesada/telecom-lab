@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: open5gs-udm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: open5gs-udm
+  template:
+    metadata:
+      labels:
+        app: open5gs-udm
+    spec:
+      containers:
+      - name: udm
+        image: ghcr.io/herlesupreeth/docker_open5gs:master
+        command:
+        - /bin/sh
+        - -c
+        - |
+          mkdir -p /open5gs/install/etc/open5gs
+          cp /mnt/udm.yaml /open5gs/install/etc/open5gs/udm.yaml
+          exec /open5gs/install/bin/open5gs-udmd -c /open5gs/install/etc/open5gs/udm.yaml
+        ports:
+        - containerPort: 7777
+          protocol: TCP
+        volumeMounts:
+        - name: config
+          mountPath: /mnt/udm.yaml
+          subPath: udm.yaml
+      volumes:
+      - name: config
+        configMap:
+          name: telecom-configs
+          items:
+          - key: udm.yaml
+            path: udm.yaml
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: open5gs-udm
+spec:
+  ports:
+  - port: 7777
+    protocol: TCP
+  selector:
+    app: open5gs-udm

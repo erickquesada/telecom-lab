@@ -1,0 +1,254 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: telecom-configs
+data:
+  nrf.yaml: |
+    nrf:
+      sbi:
+        server:
+          - address: 0.0.0.0
+            port: 7777
+      db_uri: mongodb://mongodb:27017/open5gs
+  amf.yaml: |
+    amf:
+      sbi:
+        server:
+          - address: 0.0.0.0
+            port: 7777
+      ngap:
+        server:
+          - address: 0.0.0.0
+            port: 38412
+      guami:
+        - plmn_id:
+            mcc: 001
+            mnc: 01
+          amf_id:
+            region: 2
+            set: 1
+      tai:
+        - plmn_id:
+            mcc: 001
+            mnc: 01
+          tac: 1
+      plmn_support:
+        - plmn_id:
+            mcc: 001
+            mnc: 01
+          s_nssai:
+            - sst: 1
+              sd: 000001
+    nrf:
+      client:
+        - uri: http://open5gs-nrf:7777
+  smf.yaml: |
+    smf:
+      sbi:
+        server:
+          - address: 0.0.0.0
+            port: 7777
+      gtpc:
+        server:
+          - address: 0.0.0.0
+            port: 2123
+      pfcp:
+        server:
+          - address: 0.0.0.0
+            port: 8805
+      ue_pool:
+        - addr: 10.45.0.0/16
+      session:
+        - name: internet
+          type: IPv4
+          ue_pool:
+            - addr: 10.45.0.0/16
+          upf:
+            - addr: open5gs-upf
+        - name: ims
+          type: IPv4
+          ue_pool:
+            - addr: 10.46.0.0/16
+          upf:
+            - addr: open5gs-upf
+          p-cscf:
+            - addr: ims-pcscf
+              port: 5060
+    nrf:
+      client:
+        - uri: http://open5gs-nrf:7777
+  upf.yaml: |
+    upf:
+      pfcp:
+        server:
+          - address: 0.0.0.0
+            port: 8805
+      gtpu:
+        server:
+          - address: 0.0.0.0
+            port: 2152
+      session:
+        - subnet:
+            - addr: 10.45.0.1/16
+    nrf:
+      client:
+        - uri: http://open5gs-nrf:7777
+  mme.yaml: |
+    mme:
+      s1ap:
+        server:
+          - address: 0.0.0.0
+            port: 36412
+      gtpc:
+        server:
+          - address: 0.0.0.0
+            port: 2123
+      gummei:
+        plmn_id:
+          mcc: 001
+          mnc: 01
+        mme_gid: 2
+        mme_code: 1
+      tai:
+        plmn_id:
+          mcc: 001
+          mnc: 01
+        tac: 1
+    hss:
+      client:
+        - uri: http://pyhss-svc:8080
+    sgwc:
+      client:
+        - uri: http://open5gs-sgwc:7777
+  sgwc.yaml: |
+    sgwc:
+      sbi:
+        server:
+          - address: 0.0.0.0
+            port: 7777
+      gtpc:
+        server:
+          - address: 0.0.0.0
+            port: 2123
+      pfcp:
+        server:
+          - address: 0.0.0.0
+            port: 8805
+    nrf:
+      client:
+        - uri: http://open5gs-nrf:7777
+  sgwu.yaml: |
+    sgwu:
+      gtpu:
+        server:
+          - address: 0.0.0.0
+            port: 2152
+      pfcp:
+        server:
+          - address: 0.0.0.0
+            port: 8805
+  ausf.yaml: |
+    ausf:
+      sbi:
+        server:
+          - address: 0.0.0.0
+            port: 7777
+    nrf:
+      client:
+        - uri: http://open5gs-nrf:7777
+  udm.yaml: |
+    udm:
+      sbi:
+        server:
+          - address: 0.0.0.0
+            port: 7777
+    nrf:
+      client:
+        - uri: http://open5gs-nrf:7777
+  udr.yaml: |
+    udr:
+      sbi:
+        server:
+          - address: 0.0.0.0
+            port: 7777
+    nrf:
+      client:
+        - uri: http://open5gs-nrf:7777
+  pcf.yaml: |
+    pcf:
+      sbi:
+        server:
+          - address: 0.0.0.0
+            port: 7777
+    nrf:
+      client:
+        - uri: http://open5gs-nrf:7777
+  hss.yaml: |
+    hss:
+      diameter:
+        server:
+          - address: 0.0.0.0
+            port: 3868
+      db_uri: mongodb://mongodb:27017/open5gs
+  pcrf.yaml: |
+    pcrf:
+      diameter:
+        server:
+          - address: 0.0.0.0
+            port: 3868
+      db_uri: mongodb://mongodb:27017/open5gs
+    hss:
+      client:
+        - address: open5gs-hss
+          port: 3868
+  pgw.yaml: |
+    pgw:
+      gtpc:
+        server:
+          - address: 0.0.0.0
+            port: 2123
+      gtpu:
+        server:
+          - address: 0.0.0.0
+            port: 2152
+      ue_pool:
+        - addr: 10.45.0.0/16
+      session:
+        - name: internet
+          type: IPv4
+          ue_pool:
+            - addr: 10.45.0.0/16
+    pcrf:
+      client:
+        - address: open5gs-pcrf
+          port: 3868
+  gnb.yaml: |
+    mcc: '001'
+    mnc: '01'
+    nci: '0x000000010'
+    idLength: 32
+    tac: 1
+    linkIp: 0.0.0.0
+    ngapIp: 0.0.0.0
+    gtpIp: 0.0.0.0
+    amfConfigs:
+      - address: open5gs-amf
+        port: 38412
+    slices:
+      - sst: 1
+        sd: 0x000001
+  ue.yaml: |
+    supI: 'imsi-00101-000000001'
+    mcc: '001'
+    mnc: '01'
+    key: '465B5CE8B199B49FAA5F0A2EE238A6BC'
+    op: 'E8ED289DEBA952E4283B54E88E6183CA'
+    opType: 'OPC'
+    amf: '8000'
+    gnbSearchList:
+      - ueransim-gnb
+    ueConfigs:
+      - apn: 'internet'
+        sessionType: 'IPv4'
+      - apn: 'ims'
+        sessionType: 'IPv4'

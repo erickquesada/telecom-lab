@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ims-scscf
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ims-scscf
+  template:
+    metadata:
+      labels:
+        app: ims-scscf
+    spec:
+      containers:
+      - name: scscf
+        image: ghcr.io/herlesupreeth/docker_kamailio:master
+        command: ["sleep", "infinity"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ims-scscf
+spec:
+  ports:
+  - port: 5060
+  selector:
+    app: ims-scscf

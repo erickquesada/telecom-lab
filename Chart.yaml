@@ -1,0 +1,29 @@
+apiVersion: v2
+name: telecom-lab
+description: 5G Core + EPS + IMS Lab on Kubernetes - Adapted from docker_open5gs
+type: application
+version: 1.0.0
+appVersion: "2.7.6"
+
+# Dependencies are DISABLED - using custom MongoDB/MySQL templates
+# dependencies:
+#   - name: mongodb
+#     version: ~13.6.0
+#     repository: https://charts.bitnami.com/bitnami
+#     condition: mongodb.bitnami.enabled
+#   - name: mysql
+#     version: ~9.10.0
+#     repository: https://charts.bitnami.com/bitnami
+#     condition: mysql.bitnami.enabled
+
+keywords:
+  - 5g
+  - 4g
+  - epc
+  - ims
+  - volte
+  - vonr
+  - open5gs
+  - kamailio
+  - pyhss
+  - ueransim

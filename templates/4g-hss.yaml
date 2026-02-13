@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: open5gs-hss
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: open5gs-hss
+  template:
+    metadata:
+      labels:
+        app: open5gs-hss
+    spec:
+      containers:
+      - name: hss
+        image: ghcr.io/herlesupreeth/docker_open5gs:master
+        command:
+        - /bin/sh
+        - -c
+        - |
+          mkdir -p /open5gs/install/etc/open5gs
+          cp /mnt/hss.yaml /open5gs/install/etc/open5gs/hss.yaml
+          exec /open5gs/install/bin/open5gs-hssd -c /open5gs/install/etc/open5gs/hss.yaml
+        ports:
+        - containerPort: 3868
+          protocol: TCP
+        volumeMounts:
+        - name: config
+          mountPath: /mnt/hss.yaml
+          subPath: hss.yaml
+      volumes:
+      - name: config
+        configMap:
+          name: telecom-configs
+          items:
+          - key: hss.yaml
+            path: hss.yaml
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: open5gs-hss
+spec:
+  ports:
+  - port: 3868
+    protocol: TCP
+  selector:
+    app: open5gs-hss
